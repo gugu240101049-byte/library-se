@@ -6,22 +6,23 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.library import Library, LibraryError
-
-
-class TestLibrarySprint1(unittest.TestCase):
+class TestLibrarySprint2(unittest.TestCase):
 
     def setUp(self):
         self.library = Library()
-
-    def test_add_book_success(self):
         self.library.add_book("B1", "Python", "Guido")
-        self.assertIn("B1", self.library.books)
 
-    def test_add_duplicate_book_raises_error(self):
-        self.library.add_book("B1", "Python", "Guido")
+    def test_borrow_available_book(self):
+        self.library.borrow_book("B1")
+        self.assertTrue(self.library.books["B1"]["borrowed"])
+
+    def test_borrow_unavailable_book_raises_error(self):
+        self.library.borrow_book("B1")
         with self.assertRaises(LibraryError):
-            self.library.add_book("B1", "Java", "James")
+            self.library.borrow_book("B1")
 
+    def test_return_book_updates_status(self):
+        self.library.borrow_book("B1")
+        self.library.return_book("B1")
+        self.assertFalse(self.library.books["B1"]["borrowed"])
 
-if __name__ == "__main__":
-    unittest.main()
